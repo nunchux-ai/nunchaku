@@ -174,7 +174,7 @@ def to_diffusers(input_lora: str | dict[str, torch.Tensor], output_path: str | N
     # This handles LoRAs with base_model.model.* prefix or lora_unet_* prefix (including final_layer_linear)
     if any(k.startswith("base_model.model.") for k in tensors.keys()):
         logger.info("Converting PEFT format to ComfyUI format")
-        return convert_peft_to_comfyui(tensors)
+        tensors = convert_peft_to_comfyui(tensors)
 
     # Handle LoRAs that only have final_layer_linear without adaLN_modulation
     # This is a workaround for incomplete final layer LoRAs
