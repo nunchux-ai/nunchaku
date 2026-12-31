@@ -266,6 +266,10 @@ void cast(Tensor input, Tensor output) {
         assert(input.scalar_size() == output.scalar_size());
     }
 
+    if (input.numel() == 0) {
+        return;
+    }
+
     auto stream = getCurrentCUDAStream();
 
     dispatch(input.scalar_type(), [&]<typename input_t>() {

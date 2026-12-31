@@ -182,7 +182,23 @@ __global__ void quant_kernel_static_fuse_gelu(const T *input, int8_t *output, T 
 
 template<typename Tin, typename Tout, int unroll>
 __global__ void cast_kernel(const Tin *input, Tout *output, size_t length) {
-    const int i = (blockIdx.x * blockDim.x + threadIdx.x) * unroll;
+    const size_t i = (static_cast<size_t>(blockIdx.x) * blockDim.x + threadIdx.x) * unroll;
+
+    if (i >= length) {
+        return;
+    }
+
+    if (i + unroll > length) {
+        for (size_t j = i; j < length; j++) {
+            Tout value = cuda_cast<Tout, Tin>(input[j]);
+            if constexpr (std::is_same_v<Tout, half>) {
+                value = __hmin(value, (half)65504);
+                value = __hmax(value, (half)-65504);
+            }
+            output[j] = value;
+        }
+        return;
+    }
 
     using Tvec_in  = nunchaku::kernels::Tvec<Tin, unroll>;
     using Tvec_out = nunchaku::kernels::Tvec<Tout, unroll>;
